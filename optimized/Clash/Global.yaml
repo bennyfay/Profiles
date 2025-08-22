@@ -1,0 +1,157 @@
+allow-lan: false
+bind-address: '*'
+dns:
+  default-nameserver:
+  - 119.29.29.29
+  - 223.5.5.5
+  - 1.1.1.1
+  enable: true
+  enhanced-mode: redir-host
+  fake-ip-range: 198.18.0.1/16
+  fallback:
+  - https://cloudflare-dns.com/dns-query
+  fallback-filter:
+    geoip: true
+    ipcidr: null
+  listen: 0.0.0.0:53
+  nameserver:
+  - 119.29.29.29
+  - 223.5.5.5
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+external-controller: 127.0.0.1:9090
+hosts:
+  mtalk.google.com: 108.177.125.188
+  t.cn: 203.107.55.116
+ipv6: false
+log-level: info
+mixed-port: 7890
+mode: rule
+proxies:
+- cipher: chacha20-ietf-poly1305
+  name: '1'
+  password: password
+  plugin: v2ray-plugin
+  plugin-opts:
+    mode: websocket
+    path: /s
+    tls: true
+  port: 443
+  server: server
+  type: ss
+- alterId: 32
+  cipher: auto
+  name: '2'
+  network: ws
+  port: 443
+  server: v2ray.cool
+  tls: true
+  type: vmess
+  uuid: a3482e88-686a-4a58-8126-99c9df64b7bf
+  ws-path: /v
+- name: '3'
+  password: yourpsk
+  port: 443
+  server: server
+  type: trojan
+proxy-groups:
+- name: DuckDuckGo
+  type: select
+  use:
+  - DuckDuckGoList
+- interval: 300
+  name: Fallback
+  proxies:
+  - 1
+  - 2
+  - 3
+  type: fallback
+  url: http://www.gstatic.com/generate_204
+- name: PROXY
+  proxies:
+  - Fallback
+  - 1
+  - 2
+  - 3
+  - DuckDuckGo
+  type: select
+- name: MATCH
+  proxies:
+  - PROXY
+  - DIRECT
+  type: select
+- name: Streaming
+  proxies:
+  - PROXY
+  - 1
+  - 2
+  - 3
+  type: select
+- name: StreamingSE
+  proxies:
+  - DIRECT
+  - 2
+  type: select
+proxy-providers:
+  DuckDuckGoList:
+    health-check:
+      enable: true
+      interval: 600
+      url: http://www.gstatic.com/generate_204
+    interval: 3600
+    path: ./Proxy/List.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/ProxyList/List.yaml
+rule-providers:
+  China:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/China.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/China.yaml
+  ChinaIP:
+    behavior: ipcidr
+    interval: 86400
+    path: ./RuleSet/Extra/ChinaIP.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/Extra/ChinaIP.yaml
+  Global:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/Global.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/Global.yaml
+  Streaming:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/StreamingMedia/Streaming.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/StreamingMedia/Streaming.yaml
+  StreamingSE:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/StreamingMedia/StreamingSE.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/StreamingMedia/StreamingSE.yaml
+  Unbreak:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/Unbreak.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/Unbreak.yaml
+rules:
+- RULE-SET,Unbreak,DIRECT
+- RULE-SET,Streaming,Streaming
+- RULE-SET,StreamingSE,StreamingSE
+- RULE-SET,Global,PROXY
+- RULE-SET,China,DIRECT
+- IP-CIDR,192.168.0.0/16,DIRECT
+- IP-CIDR,10.0.0.0/8,DIRECT
+- IP-CIDR,172.16.0.0/12,DIRECT
+- IP-CIDR,127.0.0.0/8,DIRECT
+- IP-CIDR,100.64.0.0/10,DIRECT
+- IP-CIDR,224.0.0.0/4,DIRECT
+- IP-CIDR,119.28.28.28/32,DIRECT
+- IP-CIDR,182.254.116.0/24,DIRECT
+- GEOIP,CN,DIRECT
+- MATCH,MATCH
