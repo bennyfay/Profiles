@@ -1,0 +1,87 @@
+allow-lan: false
+bind-address: '*'
+dns:
+  default-nameserver:
+  - 119.29.29.29
+  - 223.5.5.5
+  - 1.1.1.1
+  enable: true
+  enhanced-mode: redir-host
+  fake-ip-range: 198.18.0.1/16
+  fallback-filter:
+    geoip: true
+    ipcidr: null
+  listen: 0.0.0.0:53
+  nameserver:
+  - 119.29.29.29
+  - 223.5.5.5
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+external-controller: 127.0.0.1:9090
+hosts:
+  mtalk.google.com: 108.177.125.188
+ipv6: false
+log-level: info
+mixed-port: 7890
+mode: rule
+proxies:
+- cipher: chacha20-ietf-poly1305
+  name: CN1
+  password: password
+  plugin: v2ray-plugin
+  plugin-opts:
+    mode: websocket
+    path: /s
+    tls: true
+  port: 443
+  server: server
+  type: ss
+- alterId: 32
+  cipher: auto
+  name: CN2
+  network: ws
+  port: 443
+  server: v2ray.cool
+  tls: true
+  type: vmess
+  uuid: a3482e88-686a-4a58-8126-99c9df64b7bf
+  ws-path: /v
+- name: CN3
+  password: yourpsk
+  port: 443
+  server: server
+  type: trojan
+proxy-groups:
+- interval: 300
+  name: Fallback
+  proxies:
+  - CN1
+  - CN2
+  - CN3
+  type: fallback
+  url: http://cp.cloudflare.com/generate_204
+- name: PROXY
+  proxies:
+  - Fallback
+  - CN1
+  - CN2
+  - CN3
+  type: select
+proxy-providers: null
+rule-providers:
+  StreamingCN:
+    behavior: classical
+    interval: 86400
+    path: ./RuleSet/StreamingMedia/StreamingCN.yaml
+    type: http
+    url: https://raw.githubusercontent.com/DivineEngine/Profiles/master/Clash/RuleSet/StreamingMedia/StreamingCN.yaml
+rules:
+- RULE-SET,StreamingCN,PROXY
+- IP-CIDR,192.168.0.0/16,DIRECT
+- IP-CIDR,10.0.0.0/8,DIRECT
+- IP-CIDR,172.16.0.0/12,DIRECT
+- IP-CIDR,127.0.0.0/8,DIRECT
+- IP-CIDR,100.64.0.0/10,DIRECT
+- IP-CIDR,224.0.0.0/4,DIRECT
+- GEOIP,CN,PROXY
+- MATCH,DIRECT
